@@ -676,15 +676,55 @@
     };
   }
   function broadcastState() { if (room && mode === 'online' && room.isHost) sendMsg(publicState()); }
+  // Firebase RTDB relay drops null and empty arrays/objects and stores
+  // arrays as numeric-keyed objects: normalize everything received.
+  function asArray(v) {
+    if (Array.isArray(v)) return v;
+    if (v && typeof v === 'object') {
+      var out = [];
+      Object.keys(v).forEach(function (k) { if (/^\d+$/.test(k)) out[Number(k)] = v[k]; });
+      for (var i = 0; i < out.length; i++) if (!(i in out)) out[i] = undefined;
+      return out;
+    }
+    return [];
+  }
+  function normalizeMarks(v) {
+    var rows = asArray(v);
+    return [0, 1].map(function (p) {
+      return asArray(rows[p]).map(function (row) {
+        var cells = asArray(row);
+        var out = [];
+        for (var c = 0; c < 5; c++) out.push(cells[c] === 'g' || cells[c] === 'y' ? cells[c] : 'x');
+        return out;
+      });
+    });
+  }
   function applyState(m) {
     if (!m || m.gameNo !== gameNo || m.seq <= appliedSeq) return;
     appliedSeq = m.seq;
     var prevHost = S ? S.players[0].guesses.length : 0;
     var prevGuest = S ? S.players[1].guesses.length : 0;
     var prevPhase = S ? S.phase : '';
+    var marks = normalizeMarks(m.marks);
+    var guestGuesses = asArray(m.guestGuesses).map(function (g) {
+      return typeof g === 'string' && g.length === 5 ? g : '?????';
+    });
+    var hostCount = typeof m.hostCount === 'number' ? m.hostCount : marks[0].length;
+    m = {
+      seq: m.seq, gameNo: m.gameNo,
+      answer: typeof m.answer === 'string' ? m.answer : null,
+      first: m.first === 1 ? 1 : 0,
+      turn: m.turn === 1 ? 1 : 0,
+      phase: m.phase === 'over' ? 'over' : 'play',
+      winner: typeof m.winner === 'number' ? m.winner : null,
+      reason: typeof m.reason === 'string' ? m.reason : '',
+      finalFor: typeof m.finalFor === 'number' ? m.finalFor : -1,
+      solver: typeof m.solver === 'number' ? m.solver : -1,
+      hostCount: hostCount, guestGuesses: guestGuesses, marks: marks
+    };
     S = {
       answer: m.answer, first: m.first, turn: m.turn, phase: m.phase,
-      winner: m.winner, reason: m.reason || '', finalFor: m.finalFor, solver: m.solver,
+      winner: m.winner, reason: m.reason, finalFor: m.finalFor, solver: m.solver,
       players: [
         { guesses: new Array(m.hostCount).fill('?????'), marks: m.marks[0] },
         { guesses: m.guestGuesses, marks: m.marks[1] }

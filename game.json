@@ -1,9 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Word Guess",
-  "description": "Guess the hidden five-letter word in six tries with green and yellow clues. Daily, Unlimited, and duels vs the computer, a friend or online.",
-  "about": "Word Guess is a daily word puzzle for anyone who loves a quick brain teaser. There is a hidden five-letter English word and you have six tries to find it. After every guess the letters change colour: green means the letter is in the word and in the right place, yellow means it is in the word but somewhere else, and gray means it is not in the word at all.\n\nEvery day brings a new Daily word that is the same for every player, so you can compare results with friends using the Copy result button, which shares your coloured grid without spoilers. Unlimited mode lets you play as many words as you like, and your statistics, win rate, current streak and guess distribution are saved for each mode.\n\nYou can also duel on the same secret word: against the computer at three levels, against a friend passing one device back and forth, or online with a room code or a quick match. Players guess in turn and only see each other's colours, never their letters. Whoever finds the word in fewer guesses wins.",
-  "howToPlay": "Type a five-letter word and press Enter. Each tile then turns green, yellow or gray to show how close you are. Use the clues to narrow down the word and find it in six guesses or fewer. Every guess must be a valid English word. In a duel both players chase the same word, one guess each in turn: find it in fewer guesses than your rival to win, and if the first player to find it has used more guesses, the rival gets one last guess to draw.",
+  "description": "Guess the hidden five-letter word in six tries with green and amber clues on a notebook sheet. Daily, Unlimited, and duels vs the computer, a friend or online.",
+  "about": "Word Guess is a daily word puzzle for anyone who loves a quick brain teaser. There is a hidden five-letter English word and you have six tries to find it. After every guess the letters change colour: green means the letter is in the word and in the right place, amber means it is in the word but somewhere else, and gray means it is not in the word at all. The tiles also carry a tick or a tilde, so you never have to rely on colour alone.\n\nEvery day brings a new Daily word that is the same for every player, so you can compare results with friends using the Copy result button, which shares your coloured grid without spoilers. Unlimited mode lets you play as many words as you like, and your statistics, win rate, current streak and guess distribution are saved for each mode.\n\nYou can also duel on the same secret word: against the computer at three levels, against a friend passing one device back and forth, or online with a room code or a quick match. Players guess in turn and only see each other's colours, never their letters. Whoever finds the word in fewer guesses wins.\n\nThe wooden letter tiles sit on a cream notebook sheet over a green baize table. Your mode is shown top-left and your guesses used and tries left sit big at the top; in a duel the scoreboard shows both players' guess counts and whose turn it is. The red button top-right switches to fullscreen, and online a small ping readout sits bottom-left.",
+  "howToPlay": "Type a five-letter word and press Enter. Each tile then turns green, amber or gray to show how close you are. Use the clues to narrow down the word and find it in six guesses or fewer. Every guess must be a valid English word. In a duel both players chase the same word, one guess each in turn: find it in fewer guesses than your rival to win, and if the first player to find it has used more guesses, the rival gets one last guess to draw.",
   "controls": [
     {
       "input": "Keyboard",
@@ -14,8 +14,12 @@
       "action": "Use the on-screen keyboard"
     },
     {
-      "input": "Esc",
-      "action": "Pause"
+      "input": "Esc / Pause button",
+      "action": "Pause (in fullscreen, Esc first leaves fullscreen)"
+    },
+    {
+      "input": "Red button, top-right",
+      "action": "Enter or leave fullscreen"
     }
   ],
   "tips": [
@@ -45,6 +49,10 @@
     {
       "question": "Can two people play on the same device?",
       "answer": "Yes. Choose 2 players and pass the device after every guess; a cover screen keeps each player's letters hidden."
+    },
+    {
+      "question": "What do the numbers at the top mean?",
+      "answer": "Top-left shows the mode and whose turn it is. The big scoreboard in the middle shows your guesses used and tries left when you play solo, or both players' guess counts in a duel — fewest guesses wins. Online, a small ping readout sits bottom-left."
     }
   ],
   "category": "Word",

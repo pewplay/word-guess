@@ -3,36 +3,51 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f4f6fb">
+  <meta name="theme-color" content="#24513a">
   <title>Word Guess</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Original PewPlay look: five tiles, green/yellow/gray clues.
-       Tiles also carry a tick or a tilde, never colour alone. -->
+  <!-- Original PewPlay look: wooden letter tiles on a cream notebook
+       sheet over a green baize table. Green/amber/gray clue tiles also
+       carry a tick or a tilde, never colour alone. -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <symbol id="i-word" viewBox="0 0 100 100">
-        <rect x="2" y="2" width="96" height="96" rx="16" fill="#121420"/>
+        <rect x="2" y="2" width="96" height="96" rx="14" fill="#24513a"/><rect x="8" y="8" width="84" height="84" rx="8" fill="#f7efdc"/>
         <g font-family="system-ui,sans-serif" font-weight="900" text-anchor="middle">
           <rect x="12" y="30" width="22" height="22" rx="4" fill="#3e8e4f"/><text x="23" y="47" font-size="15" fill="#fff">W</text>
           <rect x="39" y="30" width="22" height="22" rx="4" fill="#e2b93b"/><text x="50" y="47" font-size="15" fill="#3a2f00">O</text>
-          <rect x="66" y="30" width="22" height="22" rx="4" fill="#3a3d4d"/><text x="77" y="47" font-size="15" fill="#fff">R</text>
+          <rect x="66" y="30" width="22" height="22" rx="4" fill="#8a7f6a"/><text x="77" y="47" font-size="15" fill="#fff">R</text>
           <rect x="25" y="57" width="22" height="22" rx="4" fill="#3e8e4f"/><text x="36" y="74" font-size="15" fill="#fff">D</text>
-          <rect x="52" y="57" width="22" height="22" rx="4" fill="#1d2030" stroke="#3a3d55" stroke-width="2"/><text x="63" y="74" font-size="15" fill="#8b90a8">?</text>
+          <rect x="52" y="57" width="22" height="22" rx="4" fill="#e8d5ae" stroke="#b98d4f" stroke-width="2"/><text x="63" y="74" font-size="15" fill="#7a5a28">?</text>
         </g>
       </symbol>
     </defs>
   </svg>
 
   <main id="app">
-    <div id="hud" class="hidden" aria-live="polite">
-      <span id="hud-turn" class="chip turn"></span>
-      <span id="hud-count" class="chip"></span>
-      <span id="hud-note" class="chip hidden"></span>
+    <div id="hud-mode" class="hidden">
+      <div class="mode-name" id="hud-mode-name">Daily</div>
+      <div class="mode-turn" id="hud-turn" aria-live="polite"></div>
+      <div class="mode-note hidden" id="hud-note"></div>
     </div>
+
+    <div id="scoreboard" class="hidden">
+      <div class="sb-side left" id="sb-side-l">
+        <div class="sb-name" id="sb-name-l">You</div>
+        <div class="sb-score" id="sb-score-l">0</div>
+      </div>
+      <div class="sb-mid"><span id="sb-mid-label">FIVE LETTERS</span><span id="hud-count" class="sr-only"></span></div>
+      <div class="sb-side right" id="sb-side-r">
+        <div class="sb-name" id="sb-name-r">Tries left</div>
+        <div class="sb-score" id="sb-score-r">6</div>
+      </div>
+    </div>
+
+    <div id="ping" class="hidden"><span class="dot">●</span> <span id="ping-ms">– ms</span></div>
 
     <section id="stage" class="hidden" aria-label="Word Guess game">
       <p id="result" aria-live="polite"></p>
@@ -52,10 +67,13 @@
         <button id="btn-copy" class="pp-btn small hidden" type="button">Copy result</button>
         <button id="btn-resign" class="pp-btn small hidden" type="button">Give up</button>
       </div>
-      <p id="hint">Green: right letter, right spot · Yellow: right letter, wrong spot</p>
+      <p id="hint">Green ✓ right spot · Amber ~ in the word, wrong spot · Gray: not in the word</p>
     </section>
 
     <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
       </button>
@@ -70,12 +88,12 @@
           <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-word"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Word Guess</h1>
-            <p class="pp-start-lead">Guess the hidden five-letter word in six tries. Green is the right spot, yellow is the wrong spot.</p>
+            <p class="pp-start-lead">Guess the hidden five-letter word in six tries on the notebook sheet. Green is the right spot, amber the wrong spot; your guesses sit big at the top and the red button top-right is fullscreen.</p>
           </div>
         </header>
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#121420"/><g font-family="system-ui,sans-serif" font-weight="900" text-anchor="middle"><rect x="18" y="30" width="24" height="24" rx="4" fill="#3e8e4f"/><text x="30" y="48" font-size="16" fill="#fff">C</text><rect x="47" y="30" width="24" height="24" rx="4" fill="#3a3d4d"/><text x="59" y="48" font-size="16" fill="#fff">R</text><rect x="76" y="30" width="24" height="24" rx="4" fill="#e2b93b"/><text x="88" y="48" font-size="16" fill="#3a2f00">A</text><rect x="105" y="30" width="24" height="24" rx="4" fill="#3e8e4f"/><text x="117" y="48" font-size="16" fill="#fff">N</text><rect x="134" y="30" width="24" height="24" rx="4" fill="#1d2030" stroke="#3a3d55" stroke-width="2"/><text x="146" y="48" font-size="16" fill="#8b90a8">?</text></g></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#f7efdc"/><g font-family="system-ui,sans-serif" font-weight="900" text-anchor="middle"><rect x="18" y="30" width="24" height="24" rx="4" fill="#3e8e4f"/><text x="30" y="48" font-size="16" fill="#fff">C</text><rect x="47" y="30" width="24" height="24" rx="4" fill="#8a7f6a"/><text x="59" y="48" font-size="16" fill="#fff">R</text><rect x="76" y="30" width="24" height="24" rx="4" fill="#e2b93b"/><text x="88" y="48" font-size="16" fill="#3a2f00">A</text><rect x="105" y="30" width="24" height="24" rx="4" fill="#3e8e4f"/><text x="117" y="48" font-size="16" fill="#fff">N</text><rect x="134" y="30" width="24" height="24" rx="4" fill="#e8d5ae" stroke="#b98d4f" stroke-width="2"/><text x="146" y="48" font-size="16" fill="#7a5a28">?</text></g></svg>
             <h2 class="pp-mode-title">Solo</h2>
             <p class="pp-mode-text">A new Daily word for everyone, or Unlimited words whenever you like.</p>
             <div class="pp-seg" role="group" aria-label="Solo mode">
@@ -85,7 +103,7 @@
             <button id="btn-solo" class="pp-btn primary" type="button">Play</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#121420"/><g><rect x="16" y="22" width="20" height="20" rx="4" fill="#3e8e4f"/><rect x="41" y="22" width="20" height="20" rx="4" fill="#e2b93b"/><rect x="66" y="22" width="20" height="20" rx="4" fill="#3a3d4d"/><rect x="16" y="47" width="20" height="20" rx="4" fill="#3a3d4d"/><rect x="41" y="47" width="20" height="20" rx="4" fill="#3e8e4f"/><rect x="66" y="47" width="20" height="20" rx="4" fill="#3e8e4f"/><rect x="104" y="22" width="14" height="14" rx="3" fill="#e2b93b"/><rect x="122" y="22" width="14" height="14" rx="3" fill="#3a3d4d"/><rect x="140" y="22" width="14" height="14" rx="3" fill="#3e8e4f"/><rect x="104" y="41" width="14" height="14" rx="3" fill="#3a3d4d"/><rect x="122" y="41" width="14" height="14" rx="3" fill="#3e8e4f"/><rect x="140" y="41" width="14" height="14" rx="3" fill="#e2b93b"/></g><rect x="8" y="8" width="34" height="16" rx="8" fill="#6a4af0"/><text x="25" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#f7efdc"/><g><rect x="16" y="22" width="20" height="20" rx="4" fill="#3e8e4f"/><rect x="41" y="22" width="20" height="20" rx="4" fill="#e2b93b"/><rect x="66" y="22" width="20" height="20" rx="4" fill="#8a7f6a"/><rect x="16" y="47" width="20" height="20" rx="4" fill="#8a7f6a"/><rect x="41" y="47" width="20" height="20" rx="4" fill="#3e8e4f"/><rect x="66" y="47" width="20" height="20" rx="4" fill="#3e8e4f"/><rect x="104" y="22" width="14" height="14" rx="3" fill="#e2b93b"/><rect x="122" y="22" width="14" height="14" rx="3" fill="#8a7f6a"/><rect x="140" y="22" width="14" height="14" rx="3" fill="#3e8e4f"/><rect x="104" y="41" width="14" height="14" rx="3" fill="#8a7f6a"/><rect x="122" y="41" width="14" height="14" rx="3" fill="#3e8e4f"/><rect x="140" y="41" width="14" height="14" rx="3" fill="#e2b93b"/></g><rect x="8" y="8" width="34" height="16" rx="4" fill="#24513a"/><text x="25" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
             <h2 class="pp-mode-title">vs Computer</h2>
             <p class="pp-mode-text">Same secret word, one guess each in turn. Find it in fewer guesses to win.</p>
             <div class="pp-seg" role="group" aria-label="Difficulty">
@@ -96,15 +114,15 @@
             <button id="btn-cpu" class="pp-btn primary" type="button">Play</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#121420"/><g><rect x="14" y="26" width="18" height="18" rx="4" fill="#3e8e4f"/><rect x="37" y="26" width="18" height="18" rx="4" fill="#3a3d4d"/><rect x="60" y="26" width="18" height="18" rx="4" fill="#e2b93b"/><rect x="14" y="49" width="18" height="18" rx="4" fill="#e2b93b"/><rect x="37" y="49" width="18" height="18" rx="4" fill="#3e8e4f"/><rect x="60" y="49" width="18" height="18" rx="4" fill="#3e8e4f"/><rect x="96" y="26" width="18" height="18" rx="4" fill="#3a3d4d"/><rect x="119" y="26" width="18" height="18" rx="4" fill="#e2b93b"/><rect x="142" y="26" width="18" height="18" rx="4" fill="#3e8e4f"/><rect x="96" y="49" width="18" height="18" rx="4" fill="#3e8e4f"/><rect x="119" y="49" width="18" height="18" rx="4" fill="#3a3d4d"/><rect x="142" y="49" width="18" height="18" rx="4" fill="#e2b93b"/></g><circle cx="24" cy="78" r="8" fill="#e4572e"/><text x="24" y="81.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">1</text><rect x="128" y="70" width="16" height="16" rx="4" fill="#2e86ab"/><text x="136" y="81.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">2</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#f7efdc"/><g><rect x="14" y="26" width="18" height="18" rx="4" fill="#3e8e4f"/><rect x="37" y="26" width="18" height="18" rx="4" fill="#8a7f6a"/><rect x="60" y="26" width="18" height="18" rx="4" fill="#e2b93b"/><rect x="14" y="49" width="18" height="18" rx="4" fill="#e2b93b"/><rect x="37" y="49" width="18" height="18" rx="4" fill="#3e8e4f"/><rect x="60" y="49" width="18" height="18" rx="4" fill="#3e8e4f"/><rect x="96" y="26" width="18" height="18" rx="4" fill="#8a7f6a"/><rect x="119" y="26" width="18" height="18" rx="4" fill="#e2b93b"/><rect x="142" y="26" width="18" height="18" rx="4" fill="#3e8e4f"/><rect x="96" y="49" width="18" height="18" rx="4" fill="#3e8e4f"/><rect x="119" y="49" width="18" height="18" rx="4" fill="#8a7f6a"/><rect x="142" y="49" width="18" height="18" rx="4" fill="#e2b93b"/></g><circle cx="24" cy="78" r="8" fill="#e4572e"/><text x="24" y="81.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">1</text><rect x="128" y="70" width="16" height="16" rx="4" fill="#2e86ab"/><text x="136" y="81.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">2</text></svg>
             <h2 class="pp-mode-title">2 players</h2>
             <p class="pp-mode-text">Same word on one device, passing it over after every guess. Letters stay hidden.</p>
             <button id="btn-duo" class="pp-btn primary" type="button">Play</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#121420"/><g><rect x="34" y="34" width="20" height="20" rx="4" fill="#3e8e4f"/><rect x="59" y="34" width="20" height="20" rx="4" fill="#e2b93b"/><rect x="84" y="34" width="20" height="20" rx="4" fill="#3a3d4d"/><rect x="109" y="34" width="20" height="20" rx="4" fill="#3e8e4f"/></g><path d="M62 22a26 26 0 0 1 36 0M70 29a15 15 0 0 1 20 0" fill="none" stroke="#5ac46e" stroke-width="3.5" stroke-linecap="round"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#f7efdc"/><g><rect x="34" y="34" width="20" height="20" rx="4" fill="#3e8e4f"/><rect x="59" y="34" width="20" height="20" rx="4" fill="#e2b93b"/><rect x="84" y="34" width="20" height="20" rx="4" fill="#8a7f6a"/><rect x="109" y="34" width="20" height="20" rx="4" fill="#3e8e4f"/></g><path d="M62 22a26 26 0 0 1 36 0M70 29a15 15 0 0 1 20 0" fill="none" stroke="#5ac46e" stroke-width="3.5" stroke-linecap="round"/></svg>
             <h2 class="pp-mode-title">Online</h2>
-            <p class="pp-mode-text">Duel a friend with a room code, or a quick match. You only see their colours.</p>
+            <p class="pp-mode-text">Duel a friend with a room code, or a quick match. You only see their colours, with a mini ping bottom-left.</p>
             <button id="btn-online" class="pp-btn primary" type="button">Play online</button>
           </article>
         </div>
